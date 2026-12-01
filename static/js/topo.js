@@ -11,22 +11,22 @@
     $('tdaO').textContent = `${w.date} · ${w.h1.length} laços · L¹ = ${w.L1 == null ? '–' : w.L1.toExponential(2).replace('.', ',')}`;
     const mx = Math.max(...w.h0, ...w.h1.map(p => p[1]), 1e-9) * 1.05;
     const pers = w.h1.map(p => p[1] - p[0]), pmax = Math.max(...pers, 1e-12);
-    M.plot($('tdaDg'), [{ type: 'scatter', mode: 'lines', x: [0, mx], y: [0, mx], line: { color: '#555', dash: 'dot', width: 1 }, hoverinfo: 'skip' },
+    M.plot($('tdaDg'), [{ type: 'scatter', mode: 'lines', x: [0, mx], y: [0, mx], line: { color: '#5A6580', dash: 'dot', width: 1 }, hoverinfo: 'skip' },
       { type: 'scatter', mode: 'markers', name: 'H₀ componentes', x: w.h0.map(() => 0), y: w.h0, marker: { symbol: 'diamond', size: 7, color: C.amber }, hovertemplate: 'H₀ morre em %{y:.4f}<extra></extra>' },
       { type: 'scatter', mode: 'markers', name: 'H₁ laços', x: w.h1.map(p => p[0]), y: w.h1.map(p => p[1]),
-        marker: { size: pers.map(p => 7 + 22 * p / pmax), color: C.red, line: { color: '#0B0B0B', width: 1.5 } }, hovertemplate: 'H₁ nasce %{x:.4f} · morre %{y:.4f}<extra></extra>' }],
+        marker: { size: pers.map(p => 7 + 22 * p / pmax), color: C.teal, line: { color: '#0A1124', width: 1.5 } }, hovertemplate: 'H₁ nasce %{x:.4f} · morre %{y:.4f}<extra></extra>' }],
     { showlegend: true, legend: { orientation: 'h', y: 1.1 }, xaxis: M.ax({ title: 'nascimento', range: [-mx * .03, mx] }), yaxis: M.ax({ title: 'morte', range: [0, mx] }), margin: { l: 60, r: 10, t: 30, b: 44 } });
     const sel = w.h1.map((p, j) => [p, pers[j]]).sort((a, b) => b[1] - a[1]).slice(0, 24).sort((a, b) => a[0][0] - b[0][0]);
-    M.plot($('tdaBc'), sel.map(([p, q], j) => ({ type: 'scatter', mode: 'lines', x: [p[0], p[1]], y: [j, j], line: { color: M.ramp(q, 0, pmax, ['#7A160C', '#D23015', '#FF7A22', '#FFC35A']), width: 6 },
+    M.plot($('tdaBc'), sel.map(([p, q], j) => ({ type: 'scatter', mode: 'lines', x: [p[0], p[1]], y: [j, j], line: { color: M.ramp(q, 0, pmax, ['#1C3480', '#B8C0D2', '#EE8F92', '#9DB2FF']), width: 6 },
       hovertemplate: `nasce ${p[0].toFixed(4)} · morre ${p[1].toFixed(4)}<extra></extra>` })),
     { xaxis: M.ax({ title: 'escala da filtração' }), yaxis: M.ax({ showticklabels: false }), margin: { l: 20, r: 10, t: 10, b: 44 } });
     const lo = Math.min(...w.h1.map(p => p[0]), 0), hi = Math.max(...w.h1.map(p => p[1]), 1e-9);
     const gx = Array.from({ length: 200 }, (_, k) => lo + (hi - lo) * k / 199);
     const lam = [0, 1, 2, 3].map(() => []);
     gx.forEach(x => { const v = w.h1.map(p => Math.max(0, Math.min(x - p[0], p[1] - x))).sort((a, b) => b - a); lam.forEach((l, k) => l.push(v[k] || 0)); });
-    const lc = [C.red, '#FF7A22', C.amber, '#FFC35A'];
+    const lc = [C.ink, '#9DB2FF', C.amber, '#5A6580'];
     M.plot($('tdaLs'), lam.map((l, k) => ({ type: 'scatter', mode: 'lines', x: gx, y: l, name: 'λ' + (k + 1), fill: 'tozeroy', line: { color: lc[k], width: 1.6 },
-      fillcolor: `rgba(255,75,75,${0.18 - 0.035 * k})`, hovertemplate: 'λ' + (k + 1) + ' = %{y:.5f}<extra></extra>' })),
+      fillcolor: `rgba(229,72,77,${0.18 - 0.035 * k})`, hovertemplate: 'λ' + (k + 1) + ' = %{y:.5f}<extra></extra>' })),
     { showlegend: true, legend: { orientation: 'h', y: 1.1 }, xaxis: M.ax({ title: 'escala da filtração' }), yaxis: M.ax({ title: 'λₖ' }), margin: { l: 60, r: 10, t: 30, b: 44 } });
     if (s1) s1.setMarkers([{ time: D.dates[(i + D.n) % D.n], position: 'aboveBar', color: C.ink, shape: 'arrowDown', text: 'janela' }]);
   }

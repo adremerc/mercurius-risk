@@ -14,15 +14,15 @@
           `<tr><td class="nm">${c.n}</td><td>${num(c.b)}</td><td>${num(c.se)}</td><td>${num(c.z, 1)}</td><td class="amb">${c.hoje}</td></tr>`).join('')}</table></div>
           <p class="note">Rótulo: algum mês de recessão do NBER nos 12 meses seguintes. Com só quatro recessões na amostra o intervalo é largo, e o modelo não vê canais novos como o crédito privado.</p>`, 'c12');
       const x = D.fit.map(p => p.time), y = D.fit.map(p => p.value * 100);
-      M.plot($('rcH'), [{ type: 'scatter', mode: 'lines', x, y, fill: 'tozeroy', fillcolor: 'rgba(255,160,40,.15)', line: { color: C.amber, width: 2 }, hovertemplate: '%{x|%b %Y}<br>%{y:.0f}%<extra></extra>' },
-        { type: 'scatter', mode: 'markers', x: [x[x.length - 1]], y: [D.p * 100], marker: { size: 11, color: C.red, line: { color: '#0B0B0B', width: 2 } }, hovertemplate: 'hoje %{y:.0f}%<extra></extra>' }],
+      M.plot($('rcH'), [{ type: 'scatter', mode: 'lines', x, y, fill: 'tozeroy', fillcolor: 'rgba(74,108,247,.15)', line: { color: C.amber, width: 2 }, hovertemplate: '%{x|%b %Y}<br>%{y:.0f}%<extra></extra>' },
+        { type: 'scatter', mode: 'markers', x: [x[x.length - 1]], y: [D.p * 100], marker: { size: 11, color: C.ink, line: { color: '#0A1124', width: 2 } }, hovertemplate: 'hoje %{y:.0f}%<extra></extra>' }],
       { xaxis: M.ax({ type: 'date' }), yaxis: M.ax({ range: [0, 100], ticksuffix: '%' }),
-        shapes: D.bands.map(([a, b]) => ({ type: 'rect', xref: 'x', yref: 'paper', x0: a, x1: b, y0: 0, y1: 1, fillcolor: 'rgba(138,138,138,.18)', line: { width: 0 }, layer: 'below' })) });
+        shapes: D.bands.map(([a, b]) => ({ type: 'rect', xref: 'x', yref: 'paper', x0: a, x1: b, y0: 0, y1: 1, fillcolor: 'rgba(141,151,174,.18)', line: { width: 0 }, layer: 'below' })) });
       const vv = [...D.views].sort((a, b) => a[1] - b[1]);
       M.plot($('rcB'), [{ type: 'bar', orientation: 'h', y: vv.map(r => r[0]), x: vv.map(r => r[1]),
-        marker: { color: vv.map(r => r[0].startsWith('Probit') ? C.red : r[0].startsWith('Mercurius') ? C.amber : '#555') },
-        text: vv.map(r => Math.round(r[1]) + '%'), textposition: 'outside', textfont: { color: '#E8E8E8' }, cliponaxis: false, hovertemplate: '%{y}: %{x:.0f}%<extra></extra>' }],
-      { xaxis: M.ax({ range: [0, Math.max(45, D.p * 100 + 12)], ticksuffix: '%' }), yaxis: M.ax({ automargin: true, tickfont: { color: '#E8E8E8', size: 11 } }), margin: { l: 10, r: 30, t: 10, b: 36 }, bargap: .35 });
+        marker: { color: vv.map(r => r[0].startsWith('Probit') ? C.ink : r[0].startsWith('Mercurius') ? C.amber : '#5A6580') },
+        text: vv.map(r => Math.round(r[1]) + '%'), textposition: 'outside', textfont: { color: '#E8ECF5' }, cliponaxis: false, hovertemplate: '%{y}: %{x:.0f}%<extra></extra>' }],
+      { xaxis: M.ax({ range: [0, Math.max(45, D.p * 100 + 12)], ticksuffix: '%' }), yaxis: M.ax({ automargin: true, tickfont: { color: '#E8ECF5', size: 11 } }), margin: { l: 10, r: 30, t: 10, b: 36 }, bargap: .35 });
     },
   };
 })();

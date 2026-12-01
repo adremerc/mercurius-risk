@@ -4,10 +4,10 @@
   const { $, pct, num, C } = M;
   /* Os 4 cenários de 2027 (Tabela 2 do paper, mais um cenário de aceleração). */
   const SC = [
-    { n: 'Aceleração', cor: '#3CC3B5', capex: '+35% a +70%', mult: '+35%', eco: 'A IA acelera e os labs multiplicam a receita', mkt: 'Fornecedores e memória sobem; múltiplos se recuperam' },
-    { n: 'Desaceleração ordenada', cor: '#5AA9FF', capex: '+10% a +25%', mult: '+5%', eco: 'PIB de 1,5% a 2,2%; desemprego até 4,4%', mkt: 'Bolsa de lado; fornecedores abaixo das grandes; uma ou duas reestruturações de dívida' },
-    { n: 'Freio c/ estresse de crédito', cor: '#D23015', capex: '0% a −15%', mult: '−10%', eco: 'PIB de 0,5% a 1,5%; desemprego de 4,5% a 5%', mkt: 'Ações de IA −20% a −30%; high yield acima de 5 pp; Oracle perde o grau de investimento' },
-    { n: 'Recessão puxada pela IA', cor: '#FF4B4B', capex: '−30% a −40%', mult: '−26%', eco: 'PIB negativo; desemprego acima de 5,5%', mkt: 'S&P −25% ou mais; default de um neocloud grande; perdas no crédito privado' }];
+    { n: 'Aceleração', cor: '#8FA9FF', capex: '+35% a +70%', mult: '+35%', eco: 'A IA acelera e os labs multiplicam a receita', mkt: 'Fornecedores e memória sobem; múltiplos se recuperam' },
+    { n: 'Desaceleração ordenada', cor: '#4A6CF7', capex: '+10% a +25%', mult: '+5%', eco: 'PIB de 1,5% a 2,2%; desemprego até 4,4%', mkt: 'Bolsa de lado; fornecedores abaixo das grandes; uma ou duas reestruturações de dívida' },
+    { n: 'Freio c/ estresse de crédito', cor: '#B8C0D2', capex: '0% a −15%', mult: '−10%', eco: 'PIB de 0,5% a 1,5%; desemprego de 4,5% a 5%', mkt: 'Ações de IA −20% a −30%; high yield acima de 5 pp; Oracle perde o grau de investimento' },
+    { n: 'Recessão puxada pela IA', cor: '#E5484D', capex: '−30% a −40%', mult: '−26%', eco: 'PIB negativo; desemprego acima de 5,5%', mkt: 'S&P −25% ou mais; default de um neocloud grande; perdas no crédito privado' }];
   /* Visões prontas: pesos dos 4 cenários + premissas. */
   const VIEWS = [
     { id: 'merc', n: 'Base Mercurius', p: [0, 50, 35, 15], cp: 10, amp: 1.25,
@@ -77,12 +77,12 @@
   /* ---------- animação: superfície que gira sozinha e tour automático pelas visões ---------- */
   const RM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   // começa olhando do canto de baixo risco: a "parede" de risco sobe ao fundo
-  const RISK3D = [[0, '#2A0D08'], [0.15, '#4A120A'], [0.35, '#8A1A0E'], [0.55, '#D23015'], [0.75, '#FF7A22'], [0.9, '#FFC35A'], [1, '#FFE29A']];
+  const RISK3D = [[0, '#121E44'], [0.15, '#182A60'], [0.35, '#213C95'], [0.55, '#2E4BC4'], [0.75, '#4A6CF7'], [0.9, '#9DB2FF'], [1, '#EEF2FA']];
   const rot = { th: 0.75, r: 2.05, z: 0.8, hold: 0, raf: 0, last: 0, drawn: 0, el: null };
   const TOUR_MS = 9000;
   const tour = { on: !RM, timer: 0 };
   const FLOOR = -45;  // a nuvem de probabilidade fica num piso abaixo da superfície, como uma sombra
-  const BLUE = [[0, '#0B0B0B'], [0.2, '#0C1B2C'], [0.5, '#1D4F8F'], [0.8, '#3E8FE0'], [1, '#9AD4FF']];
+  const BLUE = [[0, '#0A1124'], [0.25, '#1A2547'], [0.6, '#56637F'], [1, '#C9D2E8']];  // nuvem dos cenários em cinza-claro, contra a superfície azul
   const eye = () => ({ x: rot.r * Math.cos(rot.th), y: rot.r * Math.sin(rot.th), z: rot.z });
   const smooth = Z => Z.map((row, i) => row.map((_, j) => {  // filtro 1-2-1: tira o ruído do Monte Carlo
     let s = 0, w = 0;
@@ -119,7 +119,7 @@
   }
   function tourBar() {
     const b = $('simTourBar'), btn = $('simTour');
-    if (btn) btn.innerHTML = tour.on ? '❚❚ pausar tour' : '▶ tour automático';
+    if (btn) { btn.textContent = tour.on ? 'Pausar tour' : 'Tour automático'; btn.classList.toggle('on', tour.on); }
     if (!b) return;
     b.style.transition = 'none'; b.style.width = '0%';
     if (tour.on) { void b.offsetWidth; b.style.transition = `width ${TOUR_MS}ms linear`; b.style.width = '100%'; }
@@ -156,7 +156,7 @@
       { type: 'surface', x: s.x, y: s.y, z: s.y.map(() => s.x.map(() => FLOOR)), surfacecolor: D, cmin: 0, cmax: 1, colorscale: BLUE, showscale: false,
         lighting: { ambient: 1, diffuse: 0, specular: 0 }, hoverinfo: 'skip' },
       { type: 'surface', x: s.x, y: s.y, z: Z, colorscale: RISK3D, cmin: 0, cmax: 100, showscale: false,
-        contours: { z: { show: true, usecolormap: false, color: 'rgba(255,255,255,.22)', width: 1, start: 10, end: 90, size: 10, highlightcolor: '#FFE29A' },
+        contours: { z: { show: true, usecolormap: false, color: 'rgba(255,255,255,.22)', width: 1, start: 10, end: 90, size: 10, highlightcolor: '#E8ECF5' },
           x: { highlight: false }, y: { highlight: false } },
         lighting: { ambient: .6, diffuse: .7, specular: .12, roughness: .85, fresnel: .1 }, lightposition: { x: 1e4, y: 6e3, z: 9e3 },
         hovertemplate: 'capex %{x:.0f}%<br>múltiplo %{y:.0f}%<br>P = %{z:.0f}%<extra></extra>' },
@@ -165,21 +165,21 @@
         marker: { size: cen.map(c => 5 + 9 * c.w), color: cen.map(c => c.cor), line: { color: '#FFFFFF', width: 1 } },
         text: cen.map(c => `${c.name} · peso ${Math.round(100 * c.w)}% · P ${Math.round(c.z)}%`), hovertemplate: '%{text}<extra></extra>' },
       { type: 'scatter3d', mode: 'text', x: cen.map(c => c.x), y: cen.map(c => c.y), z: cen.map(c => c.lz),
-        text: cen.map(c => `<b>${c.short}</b> ${Math.round(100 * c.w)}%`), textfont: { color: cen.map(c => c.w > 0 ? '#FFFFFF' : '#666'), size: 12 }, hoverinfo: 'skip' },
+        text: cen.map(c => `<b>${c.short}</b> ${Math.round(100 * c.w)}%`), textfont: { color: cen.map(c => c.w > 0 ? '#FFFFFF' : '#5A6580'), size: 12 }, hoverinfo: 'skip' },
       // fio do piso até o ponto do cenário: liga a sombra azul à superfície
       { type: 'scatter3d', mode: 'lines', x: cen.flatMap(c => [c.x, c.x, null]), y: cen.flatMap(c => [c.y, c.y, null]), z: cen.flatMap(c => [FLOOR, c.z, null]),
-        line: { color: 'rgba(154,212,255,.35)', width: 2, dash: 'dot' }, hoverinfo: 'skip' }],
+        line: { color: 'rgba(232,236,245,.35)', width: 2, dash: 'dot' }, hoverinfo: 'skip' }],
     { margin: { l: 0, r: 0, t: 0, b: 0 },
-      scene: { bgcolor: '#0B0B0B', dragmode: 'turntable', camera: { eye: eye(), up: { x: 0, y: 0, z: 1 } }, aspectratio: { x: 1.3, y: 1.15, z: 1.0 },
-        xaxis: { title: { text: 'Capex 2027 (%)', font: { size: 11 } }, color: '#6E6E6E', gridcolor: '#1C1C1C', showbackground: false, zeroline: false, ticksuffix: '%', spikesides: false },
-        yaxis: { title: { text: 'Múltiplo (%)', font: { size: 11 } }, color: '#6E6E6E', gridcolor: '#1C1C1C', showbackground: false, zeroline: false, ticksuffix: '%', spikesides: false },
-        zaxis: { title: { text: 'P (%)', font: { size: 11 } }, range: [FLOOR, top], tickvals: [0, 25, 50, 75, 100], color: '#6E6E6E', gridcolor: '#1C1C1C',
+      scene: { bgcolor: '#0A1124', dragmode: 'turntable', camera: { eye: eye(), up: { x: 0, y: 0, z: 1 } }, aspectratio: { x: 1.3, y: 1.15, z: 1.0 },
+        xaxis: { title: { text: 'Capex 2027 (%)', font: { size: 11 } }, color: '#6B7590', gridcolor: '#16213F', showbackground: false, zeroline: false, ticksuffix: '%', spikesides: false },
+        yaxis: { title: { text: 'Múltiplo (%)', font: { size: 11 } }, color: '#6B7590', gridcolor: '#16213F', showbackground: false, zeroline: false, ticksuffix: '%', spikesides: false },
+        zaxis: { title: { text: 'P (%)', font: { size: 11 } }, range: [FLOOR, top], tickvals: [0, 25, 50, 75, 100], color: '#6B7590', gridcolor: '#16213F',
           showbackground: false, zeroline: false, spikesides: false } } });
     startSpin(elS);
     topo(s, Z, D, cen);
   }
 
-  /* mapa topográfico: curvas da probabilidade do evento + nuvem azul dos cenários, que desliza quando a visão muda */
+  /* mapa topográfico: curvas da probabilidade do evento + nuvem clara dos cenários, que desliza quando a visão muda */
   const OFF = { 'Aceleração': [-46, -38], 'Desaceleração ordenada': [44, -46], 'Freio c/ estresse de crédito': [-64, -44], 'Recessão puxada pela IA': [58, 36] };
   let densShown = null, tweenId = 0;
   function topo(s, Z, D, cen) {
@@ -188,26 +188,26 @@
     const ann = cen.map(c => {
       const o = OFF[c.name] || [40, -40];
       return { x: c.x, y: c.y, ax: o[0], ay: o[1], text: `<b>${c.name}</b><br>peso ${Math.round(100 * c.w)}% · P ${Math.round(c.z)}%`, showarrow: true, arrowhead: 0,
-        arrowwidth: 1.2, arrowcolor: c.cor, font: { color: c.w > 0 ? '#E8E8E8' : '#666', size: 11 }, align: 'left', bgcolor: 'rgba(11,11,11,.82)',
-        bordercolor: c.w > 0 ? c.cor : '#333', borderwidth: 1, borderpad: 4, opacity: c.w > 0 ? 1 : .55 };
+        arrowwidth: 1.2, arrowcolor: c.cor, font: { color: c.w > 0 ? '#E8ECF5' : '#5A6580', size: 11 }, align: 'left', bgcolor: 'rgba(10,17,36,.82)',
+        bordercolor: c.w > 0 ? c.cor : '#2A3760', borderwidth: 1, borderpad: 4, opacity: c.w > 0 ? 1 : .55 };
     });
     ann.push({ x: s.cp, y: s.y[s.y.length - 1], yanchor: 'bottom', text: 'já no preço', showarrow: false, font: { color: C.blue, size: 10 } });
     M.plot(el, [
       { type: 'contour', x: s.x, y: s.y, z: Z, colorscale: M.RISK, zmin: 0, zmax: 100,
         contours: { coloring: 'heatmap', showlabels: true, labelfont: { color: 'rgba(255,255,255,.8)', size: 10 }, start: 10, end: 90, size: 10 },
         line: { color: 'rgba(255,255,255,.2)', width: .7, smoothing: 1.2 },
-        colorbar: { thickness: 8, outlinewidth: 0, ticksuffix: '%', tickfont: { color: '#6E6E6E', size: 10 }, len: .9 },
+        colorbar: { thickness: 8, outlinewidth: 0, ticksuffix: '%', tickfont: { color: '#6B7590', size: 10 }, len: .9 },
         hovertemplate: 'capex %{x:.0f}% · múltiplo %{y:.0f}%<br>P = %{z:.0f}%<extra></extra>' },
       { type: 'contour', x: s.x, y: s.y, z: from, zmin: 0, zmax: 1, showscale: false, hoverinfo: 'skip',
-        colorscale: [[0, 'rgba(90,169,255,0)'], [0.25, 'rgba(90,169,255,0.10)'], [0.6, 'rgba(110,185,255,0.32)'], [1, 'rgba(160,215,255,0.6)']],
-        contours: { coloring: 'fill', start: .12, end: 1, size: .22 }, line: { color: 'rgba(170,215,255,.55)', width: 1, smoothing: 1.3 } },
+        colorscale: [[0, 'rgba(232,236,245,0)'], [0.25, 'rgba(232,236,245,0.10)'], [0.6, 'rgba(232,236,245,0.32)'], [1, 'rgba(232,236,245,0.6)']],
+        contours: { coloring: 'fill', start: .12, end: 1, size: .22 }, line: { color: 'rgba(232,236,245,.55)', width: 1, smoothing: 1.3 } },
       { type: 'scatter', mode: 'lines', x: [s.cp, s.cp], y: [s.y[0], s.y[s.y.length - 1]], line: { color: C.blue, width: 1.3, dash: 'dot' }, hoverinfo: 'skip' },
       { type: 'scatter', mode: 'markers', x: cen.map(c => c.x), y: cen.map(c => c.y),
         marker: { size: cen.map(c => 8 + 16 * c.w), color: cen.map(c => c.cor), opacity: .95, line: { color: '#FFFFFF', width: 1.5 } },
         text: cen.map(c => c.name), hovertemplate: '%{text}<extra></extra>' }],
     { xaxis: M.ax({ title: 'Crescimento do capex em 2027 (%)', ticksuffix: '%', showgrid: false }), yaxis: M.ax({ title: 'Variação do múltiplo (%)', ticksuffix: '%', showgrid: false }),
       margin: { l: 60, r: 10, t: 18, b: 48 }, annotations: ann });
-    // desliza a nuvem azul da visão anterior para a nova
+    // desliza a nuvem clara da visão anterior para a nova
     const id = ++tweenId, t0 = performance.now(), dur = RM ? 0 : 900;
     const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
     const step = now => {
@@ -222,14 +222,14 @@
   }
   function hist() {
     const h = st.d.hist, mids = h.edges.slice(0, -1).map((e, i) => (e + h.edges[i + 1]) / 2 * 100);
-    const cols = { 'Aceleração': C.teal, 'Desaceleração ordenada': C.blue, 'Freio c/ estresse de crédito': '#D23015', 'Recessão puxada pela IA': C.red };
+    const cols = { 'Aceleração': C.teal, 'Desaceleração ordenada': C.blue, 'Freio c/ estresse de crédito': '#B8C0D2', 'Recessão puxada pela IA': C.red };
     const var95 = -st.d.stats.var95 * 100;
     M.plot($('simH'), h.series.map(s => ({ type: 'bar', x: mids, y: s.counts, name: `${s.name} (mediana ${pct(s.med, 0, true)})`, marker: { color: cols[s.name] || C.amber },
       hovertemplate: s.name + '<br>%{x:.0f}%: %{y} trajetórias<extra></extra>' })),
-    { barmode: 'stack', bargap: .05, showlegend: true, legend: { orientation: 'h', y: 1.14, font: { color: '#9A9A9A' } },
+    { barmode: 'stack', bargap: .05, showlegend: true, legend: { orientation: 'h', y: 1.14, font: { color: '#8D97AE' } },
       xaxis: M.ax({ title: 'Retorno da cesta em 12 meses (%)', range: [-95, 160], ticksuffix: '%' }), yaxis: M.ax({ title: 'Trajetórias' }),
       shapes: [{ type: 'line', x0: var95, x1: var95, yref: 'paper', y0: 0, y1: 1, line: { color: C.ink, width: 1.2, dash: 'dot' } }],
-      annotations: [{ x: var95, yref: 'paper', y: .97, text: 'VaR 95%', showarrow: false, xanchor: 'left', xshift: 4, font: { color: '#E8E8E8', size: 11 } }], margin: { l: 56, r: 10, t: 40, b: 44 } });
+      annotations: [{ x: var95, yref: 'paper', y: .97, text: 'VaR 95%', showarrow: false, xanchor: 'left', xshift: 4, font: { color: '#E8ECF5', size: 11 } }], margin: { l: 56, r: 10, t: 40, b: 44 } });
   }
   function render() {
     const s = st.d.stats;
@@ -238,7 +238,7 @@
     $('simMet').innerHTML = MET.map(([k, l]) => `<button type="button" data-m="${k}" class="${st.metric === k ? 'on' : ''}">${l}</button>`).join('');
     document.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { st.metric = b.dataset.m; render(); });
     surface(); hist();
-    const g = { sup: C.blue, hyp: C.teal, weak: C.red };
+    const g = { sup: C.amber, hyp: C.teal, weak: C.red };
     $('simB').innerHTML = st.d.names.map(r => `<span class="amb"><b>${r.t}</b></span><div class="b"><i style="width:${r.big * 100}%;background:${g[r.g]}"></i></div>
       <span>${pct(r.big, 0)}</span><span class="${r.dflt == null ? 'mut' : 'neg'}">${r.dflt == null ? '' : 'default ' + pct(r.dflt, 0)}</span>`).join('');
   }
@@ -248,14 +248,14 @@
       rot.el = null; densShown = null;
       v.innerHTML = M.panel(1, 'Escolha uma visão para 2027', 'o tour passa pelas 4 visões sozinho · clique em um cartão para fixar',
           `<div class="cards" id="simCards"></div>
-           <div style="height:2px;background:#1A1A1A;margin:10px 0 2px;overflow:hidden"><i id="simTourBar" style="display:block;height:100%;width:0;background:#FFA028"></i></div>
+           <div style="height:2px;background:#16213F;margin:10px 0 2px;overflow:hidden"><i id="simTourBar" style="display:block;height:100%;width:0;background:#4A6CF7"></i></div>
            <details class="adv" ${M.STATIC ? 'hidden' : ''}><summary>Personalizar pesos e premissas</summary><div id="simCtl"></div></details><p class="note" id="simBusy"></p>`, 'c12',
           '<span class="tools"><button type="button" id="simTour"></button></span>') +
         `<div id="simK" style="grid-column:span 12"></div>` +
-        M.panel(2, 'Superfície de risco', 'gira sozinha · arraste para girar · piso azul = onde os cenários põem o peso', '<div class="chart lg" id="simS"></div>', 'c6', '<span id="simMet" class="tools"></span>') +
-        M.panel(3, 'Mapa topográfico', 'curvas = chance do evento · nuvem azul = peso dos cenários · pontilhado = capex já no preço', '<div class="chart lg" id="simC"></div>', 'c6') +
+        M.panel(2, 'Superfície de risco', 'gira sozinha · arraste para girar · sombra no piso = onde os cenários põem o peso', '<div class="chart lg" id="simS"></div>', 'c6', '<span id="simMet" class="tools"></span>') +
+        M.panel(3, 'Mapa topográfico', 'curvas = chance do evento · nuvem clara = peso dos cenários · pontilhado = capex já no preço', '<div class="chart lg" id="simC"></div>', 'c6') +
         M.panel(4, 'Distribuição do retorno em 12 meses', '20 mil trajetórias, empilhadas por cenário', '<div class="chart" id="simH"></div>', 'c8') +
-        M.panel(5, 'Chance de cair mais de 50%', 'azul fornecedores · verde-água hiperescaladoras · vermelho elos fracos', '<div class="bars" id="simB"></div>', 'c4') +
+        M.panel(5, 'Chance de cair mais de 50%', 'azul fornecedores · azul-claro hiperescaladoras · vermelho elos fracos', '<div class="bars" id="simB"></div>', 'c4') +
         M.panel(6, 'O que cada cenário significa', 'Tabela 2 do paper Mercurius', legend(), 'c12');
       st.res = {};
       cards(); refreshCtl();

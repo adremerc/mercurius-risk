@@ -22,19 +22,19 @@
         M.panel(5, 'Receita da Nvidia × capex das cinco grandes', 'log-log · 1T23 a 3T26 · valores dos Gráficos 1 e 7 do paper', '<div class="chart" id="frN"></div>', 'c12');
       const t = D.rows;
       M.plot($('frS'), [{ type: 'scatter', mode: 'markers+text', x: t.map(x => x.frag), y: t.map(x => x.dd * 100), text: t.map(x => x.t), textposition: t.map((_, i) => i % 2 ? 'bottom center' : 'top center'),
-        textfont: { color: '#BDBDBD', size: 10 }, marker: { size: t.map(x => 9 + Math.min(18, x.vol * 10)), color: t.map(x => ({ sup: C.blue, hyp: C.teal, weak: C.red })[x.g]), line: { color: '#0B0B0B', width: 2 } },
+        textfont: { color: '#B8C0D2', size: 10 }, marker: { size: t.map(x => 9 + Math.min(18, x.vol * 10)), color: t.map(x => ({ sup: C.blue, hyp: C.teal, weak: C.red })[x.g]), line: { color: '#0A1124', width: 2 } },
         hovertemplate: '%{text}<br>fragilidade %{x}<br>queda %{y:.0f}%<extra></extra>' }],
       { xaxis: M.ax({ title: 'índice de fragilidade (paper)', range: [-6, 108] }), yaxis: M.ax({ title: 'queda desde a máxima de 12m', ticksuffix: '%' }), margin: { l: 60, r: 10, t: 10, b: 48 } });
       const rows = [['Queda desde o pico', r.dd], ['Vol GARCH', r.vol], ['Perda nos piores dias', r.mes]];
       M.plot($('frF'), [{ type: 'scatter', mode: 'markers', y: rows.map(x => x[0]), x: rows.map(x => x[1].r),
-        error_x: { type: 'data', symmetric: false, array: rows.map(x => x[1].hi - x[1].r), arrayminus: rows.map(x => x[1].r - x[1].lo), color: '#FFC35A', thickness: 2, width: 6 },
-        marker: { size: 13, color: C.amber, line: { color: '#0B0B0B', width: 2 } }, hovertemplate: '%{y}<br>ρ = %{x:.2f}<extra></extra>' }],
-      { xaxis: M.ax({ range: [-.2, 1.05], title: 'ρ de Spearman', zeroline: true }), yaxis: M.ax({ autorange: 'reversed', tickfont: { color: '#E8E8E8', size: 12 } }), margin: { l: 170, r: 10, t: 10, b: 48 } });
+        error_x: { type: 'data', symmetric: false, array: rows.map(x => x[1].hi - x[1].r), arrayminus: rows.map(x => x[1].r - x[1].lo), color: '#9DB2FF', thickness: 2, width: 6 },
+        marker: { size: 13, color: C.amber, line: { color: '#0A1124', width: 2 } }, hovertemplate: '%{y}<br>ρ = %{x:.2f}<extra></extra>' }],
+      { xaxis: M.ax({ range: [-.2, 1.05], title: 'ρ de Spearman', zeroline: true }), yaxis: M.ax({ autorange: 'reversed', tickfont: { color: '#E8ECF5', size: 12 } }), margin: { l: 170, r: 10, t: 10, b: 48 } });
       const lx = nv.capex.map(Math.log), ly = nv.rev.map(Math.log), n = lx.length, mx = lx.reduce((a, b) => a + b) / n, my = ly.reduce((a, b) => a + b) / n;
       const a = my - nv.b * mx, xl = [30, 250];
-      M.plot($('frN'), [{ type: 'scatter', mode: 'lines', x: xl, y: xl.map(x => Math.exp(a + nv.b * Math.log(x))), line: { color: '#FFC35A', dash: 'dot', width: 2 }, name: `ajuste · elasticidade ${num(nv.b)}`, hoverinfo: 'skip' },
-        { type: 'scatter', mode: 'markers+text', x: nv.capex, y: nv.rev, text: nv.q, textposition: 'top left', textfont: { color: '#8A8A8A', size: 10 },
-          marker: { size: 10, color: C.amber, line: { color: '#0B0B0B', width: 2 } }, name: 'trimestres', hovertemplate: '%{text}<br>capex US$ %{x} bi<br>Nvidia US$ %{y} bi<extra></extra>' }],
+      M.plot($('frN'), [{ type: 'scatter', mode: 'lines', x: xl, y: xl.map(x => Math.exp(a + nv.b * Math.log(x))), line: { color: '#9DB2FF', dash: 'dot', width: 2 }, name: `ajuste · elasticidade ${num(nv.b)}`, hoverinfo: 'skip' },
+        { type: 'scatter', mode: 'markers+text', x: nv.capex, y: nv.rev, text: nv.q, textposition: 'top left', textfont: { color: '#8D97AE', size: 10 },
+          marker: { size: 10, color: C.amber, line: { color: '#0A1124', width: 2 } }, name: 'trimestres', hovertemplate: '%{text}<br>capex US$ %{x} bi<br>Nvidia US$ %{y} bi<extra></extra>' }],
       { showlegend: true, legend: { orientation: 'h', y: 1.08 }, xaxis: M.ax({ type: 'log', title: 'capex das cinco, US$ bi' }), yaxis: M.ax({ type: 'log', title: 'receita da Nvidia, US$ bi' }), margin: { l: 60, r: 10, t: 30, b: 48 } });
     },
   };
