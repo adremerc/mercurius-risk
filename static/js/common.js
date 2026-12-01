@@ -30,7 +30,71 @@
 
   /* painel padrão */
   M.panel = (n, title, sub, body, span = 'c12', tools = '') =>
-    `<section class="panel ${span}"><div class="ph"><span class="n">${n}</span><h2>${title}</h2>${sub ? `<span class="sub">${sub}</span>` : ''}${tools ? `<div class="tools">${tools}</div>` : ''}</div><div class="pb">${body}</div></section>`;
+    `<section class="panel ${span}"><div class="ph"><span class="n">${n}</span><h2>${title}</h2>${sub ? `<span class="sub">${sub}</span>` : ''}${tools ? `<div class="tools">${tools}</div>` : ''}<button type="button" class="dl" title="Baixar este painel como imagem (PNG)" aria-label="Baixar como imagem">⤓ PNG</button></div><div class="pb">${body}</div></section>`;
+
+  /* Baixar um painel como imagem: título + gráfico/tabela + rodapé da Mercurius */
+  M.snap = async (sec, btn) => {
+    if (!window.html2canvas) { alert('Não consegui carregar o gerador de imagens. Verifique a internet e recarregue a página.'); return; }
+    const label = btn.textContent; btn.disabled = true; btn.textContent = 'gerando…';
+    const id = 'snap' + Date.now();
+    sec.dataset.snapid = id;
+    try {
+      // Plotly (inclusive o 3D em WebGL) vira PNG pelo próprio Plotly; o resto o html2canvas desenha
+      const plots = [...sec.querySelectorAll('.js-plotly-plot')];
+      const imgs = await Promise.all(plots.map(p => Plotly.toImage(p, { format: 'png', width: p.clientWidth, height: p.clientHeight, scale: 2 })));
+      plots.forEach((p, i) => { p.dataset.snapimg = i; });
+      // TradingView: a própria biblioteca tira a foto do gráfico (eixos inclusos); legenda e logo continuam por cima
+      const lws = [...sec.querySelectorAll('[data-lw]')].filter(el => el.__lw);
+      const lwImgs = lws.map(el => { try { return el.__lw.takeScreenshot().toDataURL('image/png'); } catch (e) { return null; } });
+      lws.forEach((el, i) => { el.dataset.snaplw = i; });
+      const wide = Math.max(sec.offsetWidth, ...[...sec.querySelectorAll('.tw')].map(t => t.scrollWidth + 24));
+      const when = new Date().toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
+      // altura do conteúdo (o painel pode estar esticado para acompanhar o vizinho da mesma linha) + rodapé
+      const ph = sec.querySelector('.ph'), pb = sec.querySelector('.pb');
+      const tall = (ph ? ph.offsetHeight : 0) + (pb ? pb.offsetHeight : sec.offsetHeight) + 40;
+      const canvas = await html2canvas(sec, { backgroundColor: '#0B0B0B', scale: 2, logging: false, useCORS: true,
+        width: wide, height: tall, windowWidth: Math.max(document.documentElement.clientWidth, wide + 40),
+        onclone: doc => {
+          const c = doc.querySelector(`[data-snapid="${id}"]`);
+          if (!c) return;
+          c.style.width = wide + 'px'; c.style.height = 'auto';
+          c.querySelectorAll('.dl').forEach(b => b.remove());
+          c.querySelectorAll('.tw').forEach(t => { t.style.overflow = 'visible'; });
+          c.querySelectorAll('[data-snapimg]').forEach(p => {
+            const o = plots[+p.dataset.snapimg], img = doc.createElement('img');
+            img.src = imgs[+p.dataset.snapimg]; img.style.cssText = `width:${o.clientWidth}px;height:${o.clientHeight}px;display:block`;
+            p.innerHTML = ''; p.appendChild(img);
+          });
+          c.querySelectorAll('[data-snaplw]').forEach(el => {
+            const i = +el.dataset.snaplw, o = lws[i], src = lwImgs[i], tv = el.querySelector('.tv-lightweight-charts');
+            if (!src || !tv) return;
+            const img = doc.createElement('img');
+            img.src = src; img.style.cssText = `width:${o.clientWidth}px;height:${o.clientHeight}px;display:block`;
+            tv.replaceWith(img);
+          });
+          const f = doc.createElement('div');
+          f.style.cssText = 'display:flex;align-items:center;gap:10px;padding:8px 12px;border-top:1px solid #1E1E1E;font:11px JetBrains Mono,Consolas,monospace;color:#6E6E6E';
+          f.innerHTML = `<img src="static/img/logo-branco.png" style="height:18px;opacity:.75" alt=""><span>Mercurius Capital Research · ${when}</span>`;
+          c.appendChild(f);
+        } });
+      const title = (sec.querySelector('h2') || {}).textContent || 'painel';
+      const slug = title.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+      const d = new Date(), ymd = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
+      const a = document.createElement('a');
+      a.download = `mercurius_${slug}_${ymd}.png`;
+      a.href = canvas.toDataURL('image/png');
+      document.body.appendChild(a); a.click(); a.remove();
+      btn.textContent = '✓ baixado';
+    } catch (e) {
+      console.error(e); btn.textContent = 'falhou';
+    } finally {
+      delete sec.dataset.snapid;
+      sec.querySelectorAll('[data-snapimg]').forEach(p => { delete p.dataset.snapimg; });
+      sec.querySelectorAll('[data-snaplw]').forEach(p => { delete p.dataset.snaplw; });
+      setTimeout(() => { btn.disabled = false; btn.textContent = label; }, 1500);
+    }
+  };
+  document.addEventListener('click', e => { const b = e.target.closest('.ph .dl'); if (b) M.snap(b.closest('.panel'), b); });
   M.kpis = items => `<section class="kpis" style="grid-template-columns:repeat(${items.length},minmax(0,1fr))">` + items.map(x =>
     `<div class="kpi"><div class="l">${x[0]}</div><div class="v ${x[2] || ''}">${x[1]}</div><div class="s">${x[3] || ''}</div></div>`).join('') + '</section>';
 
@@ -47,6 +111,8 @@
         horzLine: { color: '#444', width: 1, style: 2, labelBackgroundColor: '#2A2A2A' } },
       localization: { locale: 'pt-BR', priceFormatter: fmt, dateFormat: 'dd/MM/yyyy' } }, opts));
     M.charts.push(ch);
+    el.__lw = ch;  // para baixar como imagem (takeScreenshot)
+    el.dataset.lw = '1';
     if (getComputedStyle(el).position === 'static') el.style.position = 'relative';
     const lg = document.createElement('img');
     lg.src = 'static/img/logo-branco.png'; lg.alt = ''; lg.className = 'mlogo';
