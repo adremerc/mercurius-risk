@@ -37,7 +37,8 @@
   /* TradingView Lightweight Charts */
   M.mk = (el, fmt = M.idxFmt, opts = {}) => {
     const ch = LightweightCharts.createChart(el, Object.assign({ autoSize: true,
-      layout: { background: { type: 'solid', color: '#0B0B0B' }, textColor: '#8A8A8A', fontFamily: 'JetBrains Mono, Consolas, monospace', fontSize: 11 },
+      layout: { background: { type: 'solid', color: '#0B0B0B' }, textColor: '#8A8A8A', fontFamily: 'JetBrains Mono, Consolas, monospace', fontSize: 11,
+        attributionLogo: false },  // crédito ao TradingView fica no rodapé da página (licença Apache 2.0)
       grid: { vertLines: { color: '#151515' }, horzLines: { color: '#151515' } },
       rightPriceScale: { borderColor: '#2A2A2A', scaleMargins: { top: .12, bottom: .06 } },
       timeScale: { borderColor: '#2A2A2A', rightOffset: 4, fixLeftEdge: true, fixRightEdge: true },
@@ -46,6 +47,10 @@
         horzLine: { color: '#444', width: 1, style: 2, labelBackgroundColor: '#2A2A2A' } },
       localization: { locale: 'pt-BR', priceFormatter: fmt, dateFormat: 'dd/MM/yyyy' } }, opts));
     M.charts.push(ch);
+    if (getComputedStyle(el).position === 'static') el.style.position = 'relative';
+    const lg = document.createElement('img');
+    lg.src = 'static/img/logo-branco.png'; lg.alt = ''; lg.className = 'mlogo';
+    el.appendChild(lg);
     return ch;
   };
   M.line = (ch, data, color, w = 2, style = 0) => { const s = ch.addLineSeries({ color, lineWidth: w, lineStyle: style, priceLineVisible: false }); s.setData(data); return s; };
