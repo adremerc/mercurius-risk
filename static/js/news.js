@@ -4,6 +4,10 @@
   const { $, esc } = M;
   const TOPICS = ['Todas', 'Brasil', 'Global', 'IA', 'Fed/Juros', 'Macro', 'Big tech', 'Crédito', 'Cripto', 'Commodities'];
   const st = { topic: 'Todas', q: '', tk: null, D: null };
+  /* A tela recomeça todo dia: só manchetes de hoje (antes das 7h, desde as 18h de ontem, para não ficar vazia de madrugada) */
+  M.newsCut = () => { const n = new Date(), c = new Date(n); c.setHours(0, 0, 0, 0); if (n.getHours() < 7) c.setHours(-6); return c; };
+  M.newsFresh = items => { const c = M.newsCut().getTime(); return (items || []).filter(i => Date.parse(i.ts) >= c); };
+  const load = async () => { const D = await M.api('/api/news'); D.items = M.newsFresh(D.items); return D; };
 
   const when = iso => {
     const d = new Date(iso), now = new Date();
@@ -24,7 +28,7 @@
 
   function list() {
     const items = st.D.items.filter(match);
-    $('nwL').innerHTML = items.length ? items.slice(0, 150).map(M.newsRow).join('') : '<p class="note">Nenhuma manchete com esse filtro.</p>';
+    $('nwL').innerHTML = items.length ? items.slice(0, 200).map(M.newsRow).join('') : '<p class="note">Nenhuma manchete de hoje com esse filtro.</p>';
     $('nwN').textContent = `${items.length} manchetes`;
   }
   function filters() {
@@ -46,18 +50,18 @@
 
   M.pages.news = {
     async mount(v) {
-      st.D = await M.api('/api/news');
+      st.D = await load();
       const at = st.D.at ? new Date(st.D.at).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : '—';
-      v.innerHTML = M.panel(1, 'Notícias do mercado', `<span id="nwN"></span> · atualizado ${at}`,
+      v.innerHTML = M.panel(1, 'Notícias do mercado', `<span id="nwN"></span> de hoje · atualizado ${at}`,
           `<div class="nfilt tools" id="nwF" style="margin:0 0 10px"></div>
            <input type="text" id="nwQ" placeholder="Buscar nas manchetes" aria-label="Buscar nas manchetes" style="width:100%;margin-bottom:6px">
            <div class="news" id="nwL"></div>
            <p class="note">Só a manchete, a fonte e o link: o texto completo fica no site de cada veículo. A Reuters não tem feed público; quando aparece, vem pela busca do Google News.</p>`, 'c8') +
         M.panel(2, 'Mais citados', 'clique para filtrar', '<div class="tw"><table id="nwT"></table></div>', 'c4') +
-        M.panel(3, 'Fontes', 'últimas 48 horas', '<div class="tw"><table id="nwS"></table></div>', 'c4');
+        M.panel(3, 'Fontes', 'hoje', '<div class="tw"><table id="nwS"></table></div>', 'c4');
       $('nwQ').oninput = M.debounce(e => { st.q = e.target.value.trim().toLowerCase(); list(); }, 200);
       filters(); side(); list();
     },
-    async onLive() { try { st.D = await M.api('/api/news'); side(); list(); } catch (e) {} },
+    async onLive() { try { st.D = await load(); side(); list(); } catch (e) {} },
   };
 })();
