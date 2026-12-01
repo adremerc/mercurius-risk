@@ -7,12 +7,12 @@
     const common = { x: D.x, y: D.y, z: D.z, colorscale: M.VOLSC, hovertemplate: '%{y}<br>%{x}<br>vol %{z:.0f}%<extra></extra>' };
     if (view3d) {
       M.plot($('volT'), [Object.assign({ type: 'surface', cmin: 15, cmax: 200, showscale: false, lighting: { ambient: .8, diffuse: .5, specular: .1 } }, common)],
-        { margin: { l: 0, r: 0, t: 0, b: 0 }, scene: { bgcolor: '#0A1124', camera: { eye: { x: -.9, y: -2.1, z: 1.1 } }, aspectratio: { x: 1.8, y: 1, z: .45 },
-          xaxis: { color: '#8D97AE', gridcolor: '#18233F', title: '' }, yaxis: { color: '#8D97AE', gridcolor: '#18233F', title: '', tickfont: { size: 9 } },
-          zaxis: { color: '#8D97AE', gridcolor: '#18233F', title: 'vol %', range: [0, 260] } } });
+        { margin: { l: 0, r: 0, t: 0, b: 0 }, scene: { bgcolor: '#0B0B0B', camera: { eye: { x: -.9, y: -2.1, z: 1.1 } }, aspectratio: { x: 1.8, y: 1, z: .45 },
+          xaxis: { color: '#8A8A8A', gridcolor: '#222', title: '' }, yaxis: { color: '#8A8A8A', gridcolor: '#222', title: '', tickfont: { size: 9 } },
+          zaxis: { color: '#8A8A8A', gridcolor: '#222', title: 'vol %', range: [0, 260] } } });
     } else {
-      M.plot($('volT'), [Object.assign({ type: 'heatmap', zmin: 15, zmax: 180, colorbar: { thickness: 10, outlinewidth: 0, ticksuffix: '%', tickfont: { color: '#8D97AE' } } }, common)],
-        { xaxis: M.ax({ type: 'date' }), yaxis: M.ax({ automargin: true, autorange: 'reversed', tickfont: { color: '#E8ECF5', size: 11 } }), margin: { l: 150, r: 10, t: 10, b: 36 } });
+      M.plot($('volT'), [Object.assign({ type: 'heatmap', zmin: 15, zmax: 180, colorbar: { thickness: 10, outlinewidth: 0, ticksuffix: '%', tickfont: { color: '#8A8A8A' } } }, common)],
+        { xaxis: M.ax({ type: 'date' }), yaxis: M.ax({ automargin: true, autorange: 'reversed', tickfont: { color: '#E8E8E8', size: 11 } }), margin: { l: 150, r: 10, t: 10, b: 36 } });
     }
   }
   M.pages.vol = {
@@ -32,7 +32,7 @@
         M.panel(4, 'Queda desde o pico', 'mesma cesta', '<div class="chart sm" id="volD"></div>', 'c12');
       terrain();
       document.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { view3d = b.dataset.v === '3d'; document.querySelectorAll('[data-v]').forEach(x => x.classList.toggle('on', x === b)); terrain(); });
-      M.tsChart($('volR'), [{ name: 'P(estresse)', data: D.regime.map(x => ({ time: x.time, value: x.value * 100 })), color: C.amber, kind: 'area' }], M.pctFmt);
+      M.tsChart($('volR'), [{ name: 'P(estresse)', data: D.regime.map(x => ({ time: x.time, value: x.value * 100 })), color: C.red, kind: 'area' }], M.pctFmt);
       M.tsChart($('volD'), [{ name: 'Cesta', data: D.basket, color: C.red, kind: 'under' }], M.pctFmt);
     },
   };

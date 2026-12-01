@@ -8,7 +8,7 @@
     if (!t) { t = document.createElement('div'); t.id = 'netTip'; t.className = 'tip'; t.hidden = true; document.body.appendChild(t); }
     return t;
   }
-  const color = n => n.g === 'cred' ? C.violet : n.frag == null ? '#6B7590' : d3.interpolateRgbBasis(['#6F93DB', '#C9CFDD', '#EE8F92', '#E5484D'])(n.frag / 100);
+  const color = n => n.g === 'cred' ? C.violet : n.frag == null ? '#777' : d3.interpolateRgbBasis(['#5AA9FF', '#E0A060', '#FF7A22', '#FF4B4B'])(n.frag / 100);
 
   function init() {
     const el = $('netG'); W = el.clientWidth || 800;
@@ -34,16 +34,16 @@
       { r: 6 + 12 * Math.min(1, (n.vol || .4) / 1.6) }));
     const links = f.edges.map(e => ({ source: e.a, target: e.b, rho: e.rho }));
     gL.selectAll('line').data(links, d => d.source + '-' + d.target).join('line')
-      .attr('stroke', d => d3.interpolateRgb('#2A3760', '#4A6CF7')(Math.max(0, d.rho))).attr('stroke-opacity', .85).attr('stroke-width', d => .8 + 4 * Math.max(0, d.rho));
+      .attr('stroke', d => d3.interpolateRgb('#333333', '#FFA028')(Math.max(0, d.rho))).attr('stroke-opacity', .85).attr('stroke-width', d => .8 + 4 * Math.max(0, d.rho));
     const g = gN.selectAll('g.n').data(nodes, d => d.id).join(en => { const x = en.append('g').attr('class', 'n').style('cursor', 'grab'); x.append('path'); x.append('text'); return x; });
     g.select('path').attr('d', d => d.g === 'cred' ? `M${-d.r},${-d.r}h${2 * d.r}v${2 * d.r}h${-2 * d.r}z` : d3.symbol(d3.symbolCircle, Math.PI * d.r * d.r)())
-      .attr('fill', color).attr('stroke', '#0A1124').attr('stroke-width', 2);
-    g.select('text').text(d => d.id).attr('dx', d => d.r + 4).attr('dy', 4).attr('fill', '#E8ECF5').attr('font-family', 'Roboto, Arial, sans-serif').attr('font-size', 11)
-      .attr('paint-order', 'stroke').attr('stroke', '#0A1124').attr('stroke-width', 3);
+      .attr('fill', color).attr('stroke', '#0B0B0B').attr('stroke-width', 2);
+    g.select('text').text(d => d.id).attr('dx', d => d.r + 4).attr('dy', 4).attr('fill', '#E8E8E8').attr('font-family', 'JetBrains Mono, monospace').attr('font-size', 11)
+      .attr('paint-order', 'stroke').attr('stroke', '#0B0B0B').attr('stroke-width', 3);
     g.on('mousemove', (ev, d) => {
       const t = tip(); t.hidden = false; t.style.left = ev.clientX + 14 + 'px'; t.style.top = ev.clientY + 14 + 'px';
       const nb = f.edges.filter(e => e.a === d.id || e.b === d.id).map(e => `${e.a === d.id ? e.b : e.a} ρ ${num(e.rho)}`).join('<br>');
-      t.innerHTML = `<b style="color:#4A6CF7">${d.id}</b> ${d.n}<br>${d.frag != null ? 'fragilidade ' + d.frag + '<br>' : ''}vol GARCH ${pct(d.vol, 0)}<br>${nb}`;
+      t.innerHTML = `<b style="color:#FFA028">${d.id}</b> ${d.n}<br>${d.frag != null ? 'fragilidade ' + d.frag + '<br>' : ''}vol GARCH ${pct(d.vol, 0)}<br>${nb}`;
     }).on('mouseleave', () => { tip().hidden = true; })
       .call(d3.drag().on('start', (e, d) => { if (!e.active) sim.alphaTarget(.3).restart(); d.fx = d.x; d.fy = d.y; })
         .on('drag', (e, d) => { d.fx = e.x; d.fy = e.y; }).on('end', (e, d) => { if (!e.active) sim.alphaTarget(0); d.fx = null; d.fy = null; }));
@@ -61,8 +61,8 @@
         M.panel(3, 'Razão de absorção', '3 fatores · 17 ativos fixos', '<div class="chart sm" id="netAr"></div>', 'c6') +
         M.panel(4, 'ρ elos fracos × crédito privado', 'Blackstone, Apollo, Ares, Blue Owl e HYG', '<div class="chart sm" id="netWc"></div>', 'c6');
       init();
-      charts = [M.tsChart($('netTl'), [{ name: 'árvore', data: D.tl, color: C.ink }], x => M.num(x, 3)),
-        M.tsChart($('netAr'), [{ name: 'absorção', data: D.ar, color: C.amber, kind: 'area' }], M.pctFmt),
+      charts = [M.tsChart($('netTl'), [{ name: 'árvore', data: D.tl, color: C.amber }], x => M.num(x, 3)),
+        M.tsChart($('netAr'), [{ name: 'absorção', data: D.ar, color: C.red, kind: 'area' }], M.pctFmt),
         M.tsChart($('netWc'), [{ name: 'ρ médio', data: D.wc, color: C.violet }], x => M.num(x, 2))];
       $('netI').oninput = M.debounce(e => frame(+e.target.value), 120);
       $('netPlay').onclick = () => {

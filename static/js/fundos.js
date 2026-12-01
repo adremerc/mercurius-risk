@@ -3,9 +3,9 @@
   'use strict';
   const { $, pct, num, cls, C } = M;
   let D = null, chart = null, on = new Set();
-  const GCOL = { Mercurius: C.amber, Referência: '#8D97AE', Banco: C.blue, Independente: C.violet, 'Global (em R$)': C.teal };
-  const BASE = [['carteira', 'Carteira Mercurius', C.amber, 'area'], ['mediana', 'Mediana dos multimercados', '#B8C0D2'], ['q75', '75º percentil', '#5A6580'], ['q25', '25º percentil', '#5A6580'],
-    ['cdi', 'CDI', '#8D97AE'], ['ibov', 'Ibovespa', C.red]];
+  const GCOL = { Mercurius: C.amber, Referência: '#8A8A8A', Banco: C.blue, Independente: C.violet, 'Global (em R$)': C.teal };
+  const BASE = [['carteira', 'Carteira Mercurius', C.amber, 'area'], ['mediana', 'Mediana dos multimercados', '#BDBDBD'], ['q75', '75º percentil', '#555'], ['q25', '25º percentil', '#555'],
+    ['cdi', 'CDI', '#8A8A8A'], ['ibov', 'Ibovespa', C.red]];
   const short = r => r.brand ? `<b>${r.brand}</b> <span class="mut">${M.esc(r.name.length > 58 ? r.name.slice(0, 56) + '…' : r.name)}</span>` : `<b>${r.name}</b>`;
 
   function drawChart() {
@@ -19,27 +19,27 @@
     const rows = [...D.rows].sort((a, b) => b.tot - a.tot);
     const yrs = Object.keys(D.rows[0].years).sort();
     $('fdT').innerHTML = `<tr><th>#</th><th>Fundo</th><th>Grupo</th><th>Retorno</th><th>Ao ano</th><th>% do CDI</th><th>Vol</th><th>Sharpe</th><th>Queda máx.</th><th>ρ c/ carteira</th>${yrs.map(y => `<th>${y}</th>`).join('')}<th>No gráfico</th></tr>` +
-      rows.map((r, i) => `<tr style="${r.key === 'carteira' ? 'background:#111B3A' : ''}"><td class="mut">${i + 1}</td><td class="nm">${short(r)}</td>
-        <td><span class="pill" style="color:${GCOL[r.group] || '#8D97AE'};border-color:#2A3760">${r.group}</span></td>
+      rows.map((r, i) => `<tr style="${r.key === 'carteira' ? 'background:#1a1206' : ''}"><td class="mut">${i + 1}</td><td class="nm">${short(r)}</td>
+        <td><span class="pill" style="color:${GCOL[r.group] || '#8A8A8A'};border-color:#333">${r.group}</span></td>
         <td class="${cls(r.tot)}"><b>${pct(r.tot, 1, true)}</b></td><td>${pct(r.cagr, 1, true)}</td><td class="${r.pcdi > 1 ? 'pos' : 'neg'}">${pct(r.pcdi, 0)}</td>
         <td>${pct(r.vol, 1)}</td><td class="${r.sharpe > 0 ? 'pos' : 'neg'}">${num(r.sharpe)}</td><td class="neg">${pct(r.maxdd, 1)}</td><td class="mut">${r.corr == null ? '–' : num(r.corr)}</td>
         ${yrs.map(y => `<td class="${cls(r.years[y])}">${pct(r.years[y], 1, true)}</td>`).join('')}
-        <td>${['carteira', 'cdi', 'ibov', 'mediana'].includes(r.key) ? '' : `<button type="button" class="btn ${on.has(r.key) ? 'on' : ''}" data-k="${r.key}">${on.has(r.key) ? '−' : '+'}</button>`}</td></tr>`).join('');
+        <td>${['carteira', 'cdi', 'ibov', 'mediana'].includes(r.key) ? '' : `<button type="button" class="btn ${on.has(r.key) ? 'on' : ''}" data-k="${r.key}">${on.has(r.key) ? '✓' : '+'}</button>`}</td></tr>`).join('');
     document.querySelectorAll('#fdT [data-k]').forEach(b => { b.onclick = () => { const k = b.dataset.k; on.has(k) ? on.delete(k) : on.add(k); table(); drawChart(); }; });
   }
   function scatter() {
     const S = D.scatter, R = D.rows;
     const traces = [{ type: 'scatter', mode: 'markers', name: `${D.n} multimercados`, x: S.vol.map(v => v * 100), y: S.cagr.map(v => v * 100),
-      marker: { size: 4, color: 'rgba(141,151,174,.28)' }, hovertemplate: 'multimercado<br>vol %{x:.1f}% · %{y:.1f}% a.a.<extra></extra>' }];
+      marker: { size: 4, color: 'rgba(138,138,138,.28)' }, hovertemplate: 'multimercado<br>vol %{x:.1f}% · %{y:.1f}% a.a.<extra></extra>' }];
     ['Banco', 'Independente', 'Global (em R$)', 'Referência'].forEach(g => {
       const rr = R.filter(r => r.group === g);
       if (rr.length) traces.push({ type: 'scatter', mode: 'markers+text', name: g, x: rr.map(r => r.vol * 100), y: rr.map(r => r.cagr * 100),
-        text: rr.map(r => r.brand || r.name), textposition: 'top center', textfont: { size: 10, color: '#B8C0D2' },
-        marker: { size: 10, color: GCOL[g], line: { color: '#0A1124', width: 1.5 } }, hovertemplate: '%{text}<br>vol %{x:.1f}% · %{y:.1f}% a.a.<extra></extra>' });
+        text: rr.map(r => r.brand || r.name), textposition: 'top center', textfont: { size: 10, color: '#BDBDBD' },
+        marker: { size: 10, color: GCOL[g], line: { color: '#0B0B0B', width: 1.5 } }, hovertemplate: '%{text}<br>vol %{x:.1f}% · %{y:.1f}% a.a.<extra></extra>' });
     });
     const me = R.find(r => r.key === 'carteira');
     traces.push({ type: 'scatter', mode: 'markers+text', name: 'Carteira Mercurius', x: [me.vol * 100], y: [me.cagr * 100], text: ['Mercurius'], textposition: 'middle right',
-      textfont: { color: C.amber, size: 13 }, marker: { symbol: 'star', size: 22, color: C.amber, line: { color: '#0A1124', width: 2 } }, hovertemplate: 'Carteira Mercurius<br>vol %{x:.1f}% · %{y:.1f}% a.a.<extra></extra>' });
+      textfont: { color: C.amber, size: 13 }, marker: { symbol: 'star', size: 22, color: C.amber, line: { color: '#0B0B0B', width: 2 } }, hovertemplate: 'Carteira Mercurius<br>vol %{x:.1f}% · %{y:.1f}% a.a.<extra></extra>' });
     M.plot($('fdS'), traces, { showlegend: true, legend: { orientation: 'h', y: 1.08 }, xaxis: M.ax({ title: 'volatilidade anualizada (%)', range: [0, 30] }),
       yaxis: M.ax({ title: 'retorno anualizado desde jan/2024 (%)', range: [-10, 40] }), margin: { l: 60, r: 10, t: 30, b: 48 } });
   }

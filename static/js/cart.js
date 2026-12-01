@@ -32,7 +32,7 @@
   function setPerf() {
     const S = D.series, brl = cur === 'brl';
     const specs = [{ name: brl ? 'Carteira' : 'Carteira em US$', data: brl ? S.cart_brl : S.cart_usd, color: C.amber, kind: 'area' },
-      { name: brl ? 'Ibovespa' : 'Ibovespa em US$', data: brl ? S.ibov_brl : S.ibov_usd, color: C.ink, w: 1.5 },
+      { name: brl ? 'Ibovespa' : 'Ibovespa em US$', data: brl ? S.ibov_brl : S.ibov_usd, color: C.red },
       { name: brl ? 'CDI' : 'S&P 500', data: brl ? S.cdi : S.spx, color: brl ? C.grey : C.teal, style: brl ? 2 : 0, w: brl ? 1.5 : 2 }];
     if (perf) { try { perf.remove(); } catch (e) {} M.charts = M.charts.filter(c => c !== perf); }
     perf = M.tsChart($('ch_perf'), specs);
@@ -59,7 +59,7 @@
     const rows = [...D.positions].sort((a, b) => b.risco - a.risco);
     const top = rows[0];
     const cc = D.corr.cols.map(c => c.replace('11', '').replace('39', ''));
-    const col = v => v == null ? '#0E1730' : v < 0 ? `rgba(48,164,108,${Math.min(.6, -v)})` : `rgba(255,${Math.round(160 - 100 * v)},40,${.12 + v * .6})`;
+    const col = v => v == null ? '#111' : v < 0 ? `rgba(43,212,106,${Math.min(.6, -v)})` : `rgba(255,${Math.round(160 - 100 * v)},40,${.12 + v * .6})`;
     return `<div class="rc">${rows.map(p => `<span class="amb"><b>${p.etf}</b></span>
         <div class="bar" title="risco ${pct(p.risco, 0)} · capital ${pct(p.peso, 0)}"><i style="width:${Math.max(0, p.risco) * 100}%;background:${p.risco > 0.3 ? C.red : C.amber}"></i><b style="left:${p.peso * 100}%"></b></div>
         <span>${pct(p.risco, 0)} <span class="mut">/ ${pct(p.peso, 0)}</span></span>`).join('')}</div>
@@ -80,7 +80,7 @@
   function stress() {
     const b = D.beta, c = D.crash;
     return '<div class="tw"><table><tr><th>Cenário</th><th>Cesta IA</th><th>S&amp;P 500</th><th>Carteira R$</th><th>Carteira US$</th><th>Ibovespa R$</th></tr>' +
-      D.stress.map(s => `<tr><td class="nm">${s.nome}${s.real ? ' <span class="amb">realizado</span>' : ''}</td><td class="${cls(s.ia)}">${pct(s.ia, 0, true)}</td>
+      D.stress.map(s => `<tr><td class="nm">${s.nome}${s.real ? ' <span class="amb">✓ realizado</span>' : ''}</td><td class="${cls(s.ia)}">${pct(s.ia, 0, true)}</td>
         <td>${s.spx == null ? '–' : pct(s.spx, 0, true)}</td><td class="${cls(s.brl)}">${pct(s.brl, 1, true)}</td><td class="${cls(s.usd)}">${pct(s.usd, 1, true)}</td>
         <td class="${cls(s.ibov)}">${pct(s.ibov, 1, true)}</td></tr>`).join('') + '</table></div>' +
       (b ? `<p class="note">Regressão semanal (Newey-West, ${b.n} semanas): em US$ β IA <b>${num(b.ia_usd)}</b> ± ${num(b.ia_se)}, β S&amp;P <b>${num(b.spx_usd)}</b>, R² ${num(b.r2)}. Em R$ o β IA cai para ${num(b.ia_brl)}: o real se desvaloriza no estresse e amortece.` +
@@ -109,9 +109,9 @@
         M.panel(8, 'Próximos 12 meses', 'bootstrap em blocos de 21 pregões', boot12(), 'c12');
       $('posN').innerHTML = '<b>Amarelo</b> = cotação ao vivo (Yahoo; B3 com ~15 min de atraso). IBIT39 ao vivo = IBIT × dólar.' + D.notes.map(n => `<br>${n}`).join('');
       bindTools(); setPerf();
-      M.tsChart($('ch_dd'), [{ name: 'Carteira', data: D.series.dd_cart, color: C.amber, kind: 'under' }, { name: 'Ibovespa', data: D.series.dd_ibov, color: C.ink, w: 1.2 }], M.pctFmt);
-      M.tsChart($('ch_vol'), [{ name: 'Carteira', data: D.series.vol_cart, color: C.amber }, { name: 'Ibovespa', data: D.series.vol_ibov, color: C.ink, w: 1.2 },
-        { name: 'GARCH', data: D.series.vol_garch, color: C.grey, w: 1, style: 2 }], M.pctFmt);
+      M.tsChart($('ch_dd'), [{ name: 'Carteira', data: D.series.dd_cart, color: C.amber, kind: 'under' }, { name: 'Ibovespa', data: D.series.dd_ibov, color: C.red, w: 1.5 }], M.pctFmt);
+      M.tsChart($('ch_vol'), [{ name: 'Carteira', data: D.series.vol_cart, color: C.amber }, { name: 'Ibovespa', data: D.series.vol_ibov, color: C.red, w: 1.5 },
+        { name: 'GARCH', data: D.series.vol_garch, color: C.ink, w: 1, style: 2 }], M.pctFmt);
     },
     onLive() { if (!D) return; const k = $('cartK'), t = $('posT'); if (k) k.innerHTML = kpis(); if (t) t.innerHTML = posTable(); },
   };
