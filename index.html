@@ -6,10 +6,10 @@
 <title>Mercurius Risk Terminal</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Mono:wght@400;500&display=swap">
-<script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js?v=202612011732"></script>
-<script src="https://cdn.jsdelivr.net/npm/plotly.js-dist-min@2.35.2/plotly.min.js?v=202612011732"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js?v=202612011732"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js?v=202612011732"></script>
+<script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js?v=202612011759"></script>
+<script src="https://cdn.jsdelivr.net/npm/plotly.js-dist-min@2.35.2/plotly.min.js?v=202612011759"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js?v=202612011759"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js?v=202612011759"></script>
 <style>
 /* Mercurius Risk Terminal · paleta do deck "A conta da IA" (azul royal, marinho, cinzas) em fundo escuro.
    Regras: uma cor de destaque (azul royal); verde/vermelho só para alta/baixa; sem brilho, sombra, gradiente ou ícones. */
@@ -56,20 +56,26 @@ a{color:var(--accent-l)}
 .ph{display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid var(--line);flex-wrap:wrap}
 .ph .n{color:var(--dim);font:400 11px var(--f-num)}
 .ph h2{margin:0;font:500 12.5px var(--f-ui);letter-spacing:.1em;text-transform:uppercase;color:var(--ink)}
-.ph .sub{color:var(--muted);font-size:12px;margin-left:auto}
+.ph .sub{color:var(--dim);font-size:11.5px;margin-left:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto;max-width:60%}
+.ph{flex-wrap:nowrap} .ph h2{white-space:nowrap;flex-shrink:0} .ph .tools{flex-shrink:0;flex-wrap:nowrap}
+.ph:has(.tools){flex-wrap:wrap}
+@media (max-width:900px){.ph{flex-wrap:wrap} .ph .sub{max-width:100%}}
 .pb{padding:12px;min-width:0}
-.ph .dl{margin-left:auto;background:none;border:1px solid var(--line2);color:var(--muted);font:500 10.5px var(--f-ui);letter-spacing:.08em;padding:2px 7px;cursor:pointer}
+.ph .dl{opacity:0;transition:opacity .15s;margin-left:auto;background:none;border:1px solid var(--line2);color:var(--muted);font:500 10.5px var(--f-ui);letter-spacing:.08em;padding:2px 7px;cursor:pointer}
 .ph .sub~.dl{margin-left:0}
+.panel:hover .ph .dl,.ph .dl:focus-visible,.ph .dl:disabled{opacity:1}
+@media (hover:none){.ph .dl{opacity:1}}
 .ph .dl:hover{color:var(--ink);border-color:var(--accent)} .ph .dl:disabled{opacity:.5;cursor:wait}
 .c12{grid-column:span 12}.c9{grid-column:span 9}.c8{grid-column:span 8}.c7{grid-column:span 7}.c6{grid-column:span 6}.c5{grid-column:span 5}.c4{grid-column:span 4}.c3{grid-column:span 3}
 @media (max-width:1300px){.c9,.c8,.c7,.c6,.c5,.c4,.c3{grid-column:span 12}}
 
-.kpis{grid-column:span 12;display:grid;gap:1px;background:var(--line);border:1px solid var(--line)}
+.kpis{grid-column:span 12;display:grid;border-top:1px solid var(--line2);border-bottom:1px solid var(--line2)}
 @media (max-width:1100px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
-.kpi{background:var(--panel);padding:10px 14px;min-width:0}
-.kpi .l{color:var(--muted);font:500 11px var(--f-ui);letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.kpi .v{font:500 24px/1.2 var(--f-num);margin:4px 0 2px}
-.kpi .s{color:var(--dim);font:12px var(--f-num);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi{padding:7px 14px 8px;min-width:0;border-left:1px solid var(--line)}
+.kpi:first-child{border-left:0;padding-left:2px}
+.kpi .l{color:var(--muted);font:400 11px var(--f-ui);letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi .v{font:400 17px/1.3 var(--f-num);color:var(--ink);margin:2px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi .s{color:var(--dim);font:11px var(--f-num);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 .tw{overflow-x:auto}
 table{border-collapse:collapse;width:100%;font-size:13px}
@@ -154,7 +160,12 @@ details.adv summary:hover{color:var(--ink)}
 .news .m b{color:var(--muted);font-weight:500;margin-right:8px}
 .news .m i{font-style:normal;color:var(--accent-l);margin-right:8px}
 .nfilt{display:flex;gap:0;flex-wrap:wrap}
-.nstrip{display:flex;gap:28px;overflow:hidden;white-space:nowrap;padding:5px 16px;border-bottom:1px solid var(--line);font:12px var(--f-ui);color:var(--muted)}
+.nstrip{display:flex;align-items:center;overflow:hidden;white-space:nowrap;padding:5px 0 5px 16px;border-bottom:1px solid var(--line);font:12px var(--f-ui);color:var(--muted)}
+.nstrip .rail{overflow:hidden;flex:1;min-width:0;mask-image:linear-gradient(90deg,transparent,#000 24px,#000 calc(100% - 24px),transparent)}
+.nstrip .run{display:inline-flex;gap:36px;padding-left:24px;animation:tape var(--dur,120s) linear infinite;will-change:transform}
+.nstrip:hover .run{animation-play-state:paused}
+@keyframes tape{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.nstrip .run{animation:none}}
 .nstrip a{color:var(--ink);text-decoration:none} .nstrip a:hover{color:var(--accent-l)}
 .nstrip .k{color:var(--accent-l);font:500 11px var(--f-ui);letter-spacing:.1em;margin-right:6px}
 .nstrip span.s{color:var(--dim);margin-left:6px}
@@ -186,25 +197,24 @@ details.adv summary:hover{color:var(--ink)}
   <span><span class="k">DIÁRIO</span> <b id="s_daily">—</b></span>
   <span><span class="k">MODELOS</span> pregão <b id="s_models">—</b></span>
   <span class="sp"></span>
-  <span>F1–F10 trocam de tela</span>
 </div>
 <div class="nstrip" id="nstrip" hidden></div>
 <main class="wrap" id="view"></main>
 <footer class="credit">Mercurius Capital Research · gráficos: <a href="https://www.tradingview.com/" target="_blank" rel="noopener">TradingView Lightweight Charts™</a></footer>
 
 <script>window.MERCURIUS_STATIC=true</script>
-<script src="static/js/common.js?v=202612011732"></script>
-<script src="static/js/cart.js?v=202612011732"></script>
-<script src="static/js/fundos.js?v=202612011732"></script>
-<script src="static/js/ia.js?v=202612011732"></script>
-<script src="static/js/sim.js?v=202612011732"></script>
-<script src="static/js/topo.js?v=202612011732"></script>
-<script src="static/js/net.js?v=202612011732"></script>
-<script src="static/js/vol.js?v=202612011732"></script>
-<script src="static/js/frag.js?v=202612011732"></script>
-<script src="static/js/rec.js?v=202612011732"></script>
-<script src="static/js/des.js?v=202612011732"></script>
-<script src="static/js/news.js?v=202612011732"></script>
+<script src="static/js/common.js?v=202612011759"></script>
+<script src="static/js/cart.js?v=202612011759"></script>
+<script src="static/js/fundos.js?v=202612011759"></script>
+<script src="static/js/ia.js?v=202612011759"></script>
+<script src="static/js/sim.js?v=202612011759"></script>
+<script src="static/js/topo.js?v=202612011759"></script>
+<script src="static/js/net.js?v=202612011759"></script>
+<script src="static/js/vol.js?v=202612011759"></script>
+<script src="static/js/frag.js?v=202612011759"></script>
+<script src="static/js/rec.js?v=202612011759"></script>
+<script src="static/js/des.js?v=202612011759"></script>
+<script src="static/js/news.js?v=202612011759"></script>
 <script>
 (function(){
 'use strict';
@@ -263,9 +273,10 @@ let newsAt=null;
 async function pollNews(){
   try{
     const D=await (await fetch(M.url('/api/news'),{cache:'no-store'})).json();
-    const it=(D.items||[]).slice(0,4), s=$('nstrip');
+    const it=(D.items||[]).slice(0,14), s=$('nstrip');
     if(!it.length){s.hidden=true;return}
-    s.innerHTML='<span class="k">ÚLTIMAS</span>'+it.map(x=>`<span><a href="${M.esc(x.link)}" target="_blank" rel="noopener noreferrer">${M.esc(x.title)}</a><span class="s">${M.esc(x.source)}</span></span>`).join('');
+    const one=it.map(x=>`<span><a href="${M.esc(x.link)}" target="_blank" rel="noopener noreferrer">${M.esc(x.title)}</a><span class="s">${M.esc(x.source)}</span></span>`).join('');
+    s.innerHTML=`<span class="k">ÚLTIMAS</span><div class="rail"><div class="run" style="--dur:${Math.max(60,it.length*9)}s">${one}${one}</div></div>`;
     s.hidden=false;
     if(D.at!==newsAt){ newsAt=D.at; if(current==='news'&&M.pages.news.onLive) M.pages.news.onLive(); }
   }catch(e){}

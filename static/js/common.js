@@ -31,7 +31,7 @@
 
   /* painel padrão */
   M.panel = (n, title, sub, body, span = 'c12', tools = '') =>
-    `<section class="panel ${span}"><div class="ph"><span class="n">${n}</span><h2>${title}</h2>${sub ? `<span class="sub">${sub}</span>` : ''}${tools ? `<div class="tools">${tools}</div>` : ''}<button type="button" class="dl" title="Baixar este painel como imagem (PNG)" aria-label="Baixar como imagem">PNG</button></div><div class="pb">${body}</div></section>`;
+    `<section class="panel ${span}"><div class="ph"><h2>${title}</h2>${sub ? `<span class="sub" title="${M.esc(String(sub).replace(/<[^>]+>/g, ''))}">${sub}</span>` : ''}${tools ? `<div class="tools">${tools}</div>` : ''}<button type="button" class="dl" title="Baixar este painel como imagem (PNG)" aria-label="Baixar como imagem">PNG</button></div><div class="pb">${body}</div></section>`;
 
   /* Baixar um painel como imagem: título + gráfico/tabela + rodapé da Mercurius */
   M.snap = async (sec, btn) => {
@@ -96,8 +96,12 @@
     }
   };
   document.addEventListener('click', e => { const b = e.target.closest('.ph .dl'); if (b) M.snap(b.closest('.panel'), b); });
-  M.kpis = items => `<section class="kpis" style="grid-template-columns:repeat(${items.length},minmax(0,1fr))">` + items.map(x =>
-    `<div class="kpi"><div class="l">${x[0]}</div><div class="v ${x[2] || ''}">${x[1]}</div><div class="s">${x[3] || ''}</div></div>`).join('') + '</section>';
+  /* Linha de indicadores, estilo terminal: valor em branco; verde/vermelho só quando o número é uma variação (+/−) */
+  M.kpis = items => `<section class="kpis" style="grid-template-columns:repeat(${items.length},minmax(0,1fr))">` + items.map(x => {
+    const v = String(x[1]), c = /^\+/.test(v) ? 'pos' : /^[−-]\d/.test(v) ? 'neg' : '';
+    const s = String(x[3] || '').replace(/<[^>]+>/g, '');
+    return `<div class="kpi" title="${M.esc(s)}"><div class="l">${x[0]}</div><div class="v ${c}">${v}</div><div class="s">${x[3] || ''}</div></div>`;
+  }).join('') + '</section>';
 
   /* TradingView Lightweight Charts */
   M.mk = (el, fmt = M.idxFmt, opts = {}) => {
