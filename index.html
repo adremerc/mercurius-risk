@@ -8,10 +8,10 @@
 <meta name="theme-color" content="#0B0B0B">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap">
-<script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js?v=202612041756"></script>
-<script src="https://cdn.jsdelivr.net/npm/plotly.js-dist-min@2.35.2/plotly.min.js?v=202612041756"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js?v=202612041756"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js?v=202612041756"></script>
+<script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js?v=202612042028"></script>
+<script src="https://cdn.jsdelivr.net/npm/plotly.js-dist-min@2.35.2/plotly.min.js?v=202612042028"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js?v=202612042028"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js?v=202612042028"></script>
 <style>
 /* Layout: barra âmbar fixa + faixa de status + abas F1–F10; grade de 12 colunas; números em mono tabular */
 :root{
@@ -188,6 +188,7 @@ details.adv summary{cursor:pointer;color:var(--amber);font:600 12.5px var(--f-nu
   <div>S&amp;P 500 <b class="num" id="t_spx">—</b> <span class="d" id="t_spx_d"></span></div>
   <div>SOXX <b class="num" id="t_sox">—</b> <span class="d" id="t_sox_d"></span></div>
   <div>VIX <b class="num" id="t_vix">—</b></div>
+  <div title="Bitcoin ao vivo (Coinbase; Binance de reserva) · variação em 24 horas">BTC <b class="num" id="t_btc">—</b> <span class="d" id="t_btc_d"></span></div>
   <div>UST 10A <b class="num" id="t_tnx">—</b></div>
 </div>
 <nav class="tabs" id="tabs" aria-label="Funções"></nav>
@@ -203,18 +204,18 @@ details.adv summary{cursor:pointer;color:var(--amber);font:600 12.5px var(--f-nu
 <footer class="credit">Mercurius Capital Research · gráficos: <a href="https://www.tradingview.com/" target="_blank" rel="noopener">TradingView Lightweight Charts™</a></footer>
 
 <script>window.MERCURIUS_STATIC=true</script>
-<script src="static/js/common.js?v=202612041756"></script>
-<script src="static/js/cart.js?v=202612041756"></script>
-<script src="static/js/fundos.js?v=202612041756"></script>
-<script src="static/js/ia.js?v=202612041756"></script>
-<script src="static/js/sim.js?v=202612041756"></script>
-<script src="static/js/topo.js?v=202612041756"></script>
-<script src="static/js/net.js?v=202612041756"></script>
-<script src="static/js/vol.js?v=202612041756"></script>
-<script src="static/js/frag.js?v=202612041756"></script>
-<script src="static/js/rec.js?v=202612041756"></script>
-<script src="static/js/des.js?v=202612041756"></script>
-<script src="static/js/news.js?v=202612041756"></script>
+<script src="static/js/common.js?v=202612042028"></script>
+<script src="static/js/cart.js?v=202612042028"></script>
+<script src="static/js/fundos.js?v=202612042028"></script>
+<script src="static/js/ia.js?v=202612042028"></script>
+<script src="static/js/sim.js?v=202612042028"></script>
+<script src="static/js/topo.js?v=202612042028"></script>
+<script src="static/js/net.js?v=202612042028"></script>
+<script src="static/js/vol.js?v=202612042028"></script>
+<script src="static/js/frag.js?v=202612042028"></script>
+<script src="static/js/rec.js?v=202612042028"></script>
+<script src="static/js/des.js?v=202612042028"></script>
+<script src="static/js/news.js?v=202612042028"></script>
 <script>
 (function(){
 'use strict';
@@ -268,6 +269,12 @@ function tick(){
     $('s_age').textContent=L.err?`(Yahoo sem resposta · mantendo a última leitura · nova tentativa em ${Math.max(0,ev-a%ev)}s)`:`(há ${a}s · próxima em ${Math.max(0,ev-a)}s)`}
   else if(L&&L.err){$('s_age').textContent='(Yahoo sem resposta · tentando de novo)'}
 }
+/* bitcoin ao vivo, direto do navegador (24 horas por dia, independe do servidor) */
+async function pollBtc(){
+  const show=(p,d)=>{ $('t_btc').textContent='US$ '+num(p,0); const e=$('t_btc_d'); e.textContent=pct(d,2,true); e.className='d '+cls(d); };
+  try{ const r=await (await fetch('https://api.exchange.coinbase.com/products/BTC-USD/stats',{cache:'no-store'})).json(); const p=+r.last,o=+r.open; if(p&&o){ show(p,p/o-1); return; } }catch(e){}
+  try{ const r=await (await fetch('https://api.binance.com/api/v3/ticker/24hr?symbol=BTCUSDT',{cache:'no-store'})).json(); show(+r.lastPrice,+r.priceChangePercent/100); }catch(e){}
+}
 /* faixa com as últimas manchetes */
 let newsAt=null;
 async function pollNews(){
@@ -291,6 +298,7 @@ async function boot(){
   go(location.hash.slice(1)||'carteira');
   setInterval(pollLive,10000);
   pollNews(); setInterval(pollNews,60000);
+  pollBtc(); setInterval(pollBtc,30000);
 }
 setInterval(tick,1000); tick(); tabs(); boot();
 })();
