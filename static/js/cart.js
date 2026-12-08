@@ -13,7 +13,15 @@
       ['Vol · Sharpe', `${pct(c.vol, 1)} · ${num(c.sharpe)}`, 'amb', `Ibov ${pct(b.vol, 1)} · ${num(b.sharpe)}`],
       ['Queda máxima', pct(c.maxdd, 1), 'neg', `Ibovespa ${pct(b.maxdd, 1)}`],
       ['VaR 99% 1 mês', pct(D.garch.var21, 1), 'neg', `GARCH · vol hoje ${pct(D.garch.vol, 1)}`],
-      ['β à cesta da IA', D.beta ? num(D.beta.ia_usd) : '–', 'amb', D.beta ? `em US$ · Ibov ${num(D.beta.ia_ibov)}` : '']]);
+      dolar()]);
+  }
+  /* dólar ao vivo (AwesomeAPI a cada 5 min, via index.html); sem ela, a cotação do terminal */
+  function dolar() {
+    const f = M.fxMelhor ? M.fxMelhor() : null;
+    if (!f) return ['Dólar (USD/BRL)', '–', '', 'aguardando cotação'];
+    const dia = f.pct != null ? `${pct(f.pct, 2, true)} no dia · ` : '';
+    const faixa = f.hi ? `mín ${num(f.lo, 3)} · máx ${num(f.hi, 3)} · ` : '';
+    return ['Dólar (USD/BRL)', 'R$ ' + num(f.bid, 3), '', `${dia}${faixa}${f.hora} · ${f.fonte}`];
   }
   function posTable() {
     const la = (M.live && M.live.assets) || {};

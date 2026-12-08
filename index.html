@@ -8,10 +8,10 @@
 <meta name="theme-color" content="#0B0B0B">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap">
-<script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js?v=202612081149"></script>
-<script src="https://cdn.jsdelivr.net/npm/plotly.js-dist-min@2.35.2/plotly.min.js?v=202612081149"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js?v=202612081149"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js?v=202612081149"></script>
+<script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js?v=202612081200"></script>
+<script src="https://cdn.jsdelivr.net/npm/plotly.js-dist-min@2.35.2/plotly.min.js?v=202612081200"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js?v=202612081200"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js?v=202612081200"></script>
 <style>
 /* Layout: barra âmbar fixa + faixa de status + abas F1–F10; grade de 12 colunas; números em mono tabular */
 :root{
@@ -211,19 +211,19 @@ details.adv summary{cursor:pointer;color:var(--amber);font:600 12.5px var(--f-nu
 <footer class="credit">Mercurius Capital Research · gráficos: <a href="https://www.tradingview.com/" target="_blank" rel="noopener">TradingView Lightweight Charts™</a></footer>
 
 <script>window.MERCURIUS_STATIC=true</script>
-<script src="static/js/common.js?v=202612081149"></script>
-<script src="static/js/cart.js?v=202612081149"></script>
-<script src="static/js/fundos.js?v=202612081149"></script>
-<script src="static/js/ia.js?v=202612081149"></script>
-<script src="static/js/sim.js?v=202612081149"></script>
-<script src="static/js/topo.js?v=202612081149"></script>
-<script src="static/js/net.js?v=202612081149"></script>
-<script src="static/js/vol.js?v=202612081149"></script>
-<script src="static/js/frag.js?v=202612081149"></script>
-<script src="static/js/rec.js?v=202612081149"></script>
-<script src="static/js/des.js?v=202612081149"></script>
-<script src="static/js/news.js?v=202612081149"></script>
-<script src="static/js/estudos.js?v=202612081149"></script>
+<script src="static/js/common.js?v=202612081200"></script>
+<script src="static/js/cart.js?v=202612081200"></script>
+<script src="static/js/fundos.js?v=202612081200"></script>
+<script src="static/js/ia.js?v=202612081200"></script>
+<script src="static/js/sim.js?v=202612081200"></script>
+<script src="static/js/topo.js?v=202612081200"></script>
+<script src="static/js/net.js?v=202612081200"></script>
+<script src="static/js/vol.js?v=202612081200"></script>
+<script src="static/js/frag.js?v=202612081200"></script>
+<script src="static/js/rec.js?v=202612081200"></script>
+<script src="static/js/des.js?v=202612081200"></script>
+<script src="static/js/news.js?v=202612081200"></script>
+<script src="static/js/estudos.js?v=202612081200"></script>
 <script>
 (function(){
 'use strict';
@@ -255,7 +255,7 @@ function renderLive(){
   $('mkt').textContent=mk[1]; $('mkt').style.background=mk[0]; $('ny').textContent=L.ny;
   const setT=(id,p,d,dec=2)=>{$(id).textContent=p==null?'–':num(p,dec); const e=$(id+'_d'); if(e){e.textContent=d==null?'':pct(d,2,true); e.className='d '+cls(d)}};
   if(L.ibov) setT('t_ibov',L.ibov.p,L.ibov.d,0);
-  $('t_fx').textContent=L.fx?num(L.fx,3):'–';
+  $('t_fx').textContent=L.fx?num(L.fx,3):'–'; fxTopo();
   const u=L.us||{};
   if(u['^GSPC']) setT('t_spx',u['^GSPC'].p,u['^GSPC'].d);
   if(u.SOXX) setT('t_sox',u.SOXX.p,u.SOXX.d);
@@ -277,6 +277,28 @@ function tick(){
     $('s_age').textContent=L.err?`(Yahoo sem resposta · mantendo a última leitura · nova tentativa em ${Math.max(0,ev-a%ev)}s)`:`(há ${a}s · próxima em ${Math.max(0,ev-a)}s)`}
   else if(L&&L.err){$('s_age').textContent='(Yahoo sem resposta · tentando de novo)'}
 }
+/* dólar ao vivo a cada 5 min (AwesomeAPI, direto do navegador: funciona também no site) */
+async function pollFx(){
+  // o cache da AwesomeAPI varia por endereço: consulta dois e fica com a cotação mais recente
+  const urls=['https://economia.awesomeapi.com.br/json/last/USD-BRL','https://economia.awesomeapi.com.br/last/USD-BRL'];
+  const res=await Promise.all(urls.map(u=>fetch(u,{cache:'no-store'}).then(r=>r.json()).then(j=>j.USDBRL).catch(()=>null)));
+  const r=res.filter(x=>x&&+x.bid).sort((x,y)=>+y.timestamp-+x.timestamp)[0];
+  if(!r) return;
+  const ts=+r.timestamp*1000;
+  M.fx={bid:+r.bid, pct:+r.pctChange/100, hi:+r.high, lo:+r.low, ts, fonte:'AwesomeAPI',
+        hora:new Date(ts).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})};
+  if(current==='carteira'&&M.pages.carteira.onLive) try{M.pages.carteira.onLive()}catch(e){}
+  fxTopo();
+}
+/* barra do topo: a cotação de dólar mais recente entre a AwesomeAPI e a do terminal */
+function fxTopo(){ const f=M.fxMelhor&&M.fxMelhor(); if(f) $('t_fx').textContent=num(f.bid,3); }
+M.fxMelhor=()=>{
+  const f=M.fx, L=M.live; let t=null;
+  if(L&&L.fx&&L.live_at){ const [h,m,s]=L.live_at.split(':').map(Number); const d=new Date(); d.setHours(h,m,s||0,0);
+    t={bid:L.fx, pct:null, ts:d.getTime(), fonte:'terminal (Yahoo)', hora:L.live_at.slice(0,5)}; }
+  if(f&&t) return f.ts>=t.ts?f:t;
+  return f||t;
+};
 /* bitcoin ao vivo, direto do navegador (24 horas por dia, independe do servidor) */
 async function pollBtc(){
   const show=(p,d)=>{ $('t_btc').textContent='US$ '+num(p,0); const e=$('t_btc_d'); e.textContent=pct(d,2,true); e.className='d '+cls(d); };
@@ -307,6 +329,7 @@ async function boot(){
   setInterval(pollLive,10000);
   pollNews(); setInterval(pollNews,60000);
   pollBtc(); setInterval(pollBtc,30000);
+  pollFx(); setInterval(pollFx,300000);
 }
 setInterval(tick,1000); tick(); tabs(); boot();
 })();
